@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Ведомость по дизайн-проекту · Noto Design</title><style>
+*{box-sizing:border-box}body{margin:0;color:#242321;background:#f8f6f1;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(20px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid #c1b6ab}a{color:inherit;text-underline-offset:4px}main{padding-block:46px 32px}h1{font:500 clamp(2.5rem,6vw,5rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0;text-wrap:balance}.intro{max-width:58ch;margin:12px 0 24px}.project{display:grid;grid-template-columns:2fr 1fr;gap:13px;border-bottom:1px solid #c1b6ab;padding-bottom:20px}label{display:grid;gap:4px;font-weight:650}input,select,button{min-height:44px;font:inherit;border-radius:4px}input,select{width:100%;border:1px solid #82766f;background:#fff;padding-inline:8px}.work{display:grid;grid-template-columns:minmax(235px,1fr) minmax(0,1.8fr);gap:22px;margin-top:22px}form{background:#eae1db;padding:18px;display:grid;gap:10px;align-self:start}h2,h3{margin:0}button{background:#6f304b;color:white;border:0;padding:8px 13px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #6f304b;outline-offset:3px}ol{list-style:none;padding:0;margin:0}li{border-top:1px solid #c1b6ab;padding:12px 0;display:flex;align-items:start;gap:12px;justify-content:space-between;overflow-wrap:anywhere}li p{margin:4px 0 0}.remove{background:none;color:#693149;border:1px solid #693149}.actions{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}footer{border-top:1px solid #c1b6ab;padding-block:18px;font-size:14px}.print-only{display:none}@media(max-width:670px){.work,.project{grid-template-columns:1fr}main{padding-top:30px}}@media print{body{background:white}header,footer,button,form,.project,.intro,#status{display:none!important}.work{display:block}.print-only{display:block}main{padding:0}h1{font-size:30px}li{break-inside:avoid}}
+</style></head><body><header><b>Noto Design</b><a href="http://notodesign.ru/">Портфолио студии</a></header><main><h1>Ведомость по дизайн-проекту</h1><p class="intro">Свяжите мебель с листами чертежей и соберите вопросы для передачи в цех.</p>
+<div class="project"><label>Проект<input id="project" maxlength="80" placeholder="Например, квартира на Урицкого"></label><label>Редакция<input id="revision" maxlength="24" placeholder="Например, 02"></label></div><p class="print-only" id="print-meta"></p>
+<div class="work"><form><h2>Позиция</h2><label>Помещение<select id="room"><option>Кухня</option><option>Спальня</option><option>Гостиная</option><option>Детская</option><option>Прихожая</option><option>Ванная</option><option>Коммерческая зона</option></select></label><label>Изделие<input id="item" required maxlength="70" placeholder="Например, шкаф у входа"></label><label>Лист чертежа<input id="sheet" required maxlength="32" placeholder="Например, МБ-03"></label><label>Что нужно уточнить<input id="question" maxlength="160" placeholder="Например, направление шпона"></label><button type="submit">Добавить позицию</button></form>
+<section><h2>Ведомость</h2><p id="status" role="status"></p><ol id="items"></ol><div class="actions"><button id="print" type="button" disabled>Распечатать ведомость</button></div></section></div></main><footer>Демонстрационный проект Nish Studio</footer>
+<script>
+const key = 'noto-drawing-handoff-v1';
+const query = id => document.querySelector('#' + id);
+const project = query('project');
+const revision = query('revision');
+const form = document.querySelector('form');
+const list = query('items');
+const printButton = query('print');
+let items = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  project.value = saved.project || '';
+  revision.value = saved.revision || '';
+  items = Array.isArray(saved.items) ? saved.items.filter(row => row && ['room','item','sheet','question'].every(field => typeof row[field] === 'string')) : [];
+} catch {}
+function render() {
+  list.replaceChildren();
+  items.forEach((row, index) => {
+    const line = document.createElement('li');
+    const info = document.createElement('div');
+    const title = document.createElement('h3');
+    const text = document.createElement('p');
+    title.textContent = row.room + ' · ' + row.item;
+    text.textContent = 'Лист ' + row.sheet + (row.question ? ' · ' + row.question : '');
+    info.append(title, text);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = 'Убрать';
+    remove.setAttribute('aria-label', 'Убрать: ' + row.item);
+    remove.addEventListener('click', () => {
+      items.splice(index, 1);
+      save();
+      form.querySelector('#item').focus();
+    });
+    line.append(info, remove);
+    list.append(line);
+  });
+  query('status').textContent = items.length ? 'Позиций: ' + items.length : 'Добавьте первую позицию.';
+  query('print-meta').textContent = [project.value.trim(), revision.value.trim() ? 'Редакция ' + revision.value.trim() : ''].filter(Boolean).join(' · ');
+  printButton.disabled = !items.length;
+}
+function save() {
+  try { localStorage.setItem(key, JSON.stringify({project:project.value, revision:revision.value, items})); } catch {}
+  render();
+}
+for (const field of [project,revision]) field.addEventListener('input',save);
+for (const field of [query('item'),query('sheet')]) field.addEventListener('input',()=>field.setCustomValidity(''));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const values = Object.fromEntries(['room','item','sheet','question'].map(id => [id,query(id).value.trim()]));
+  for (const id of ['item','sheet']) query(id).setCustomValidity(values[id] ? '' : 'Введите значение.');
+  if (!form.reportValidity()) return;
+  items.push(values);
+  query('item').value = query('sheet').value = query('question').value = '';
+  save();
+  query('item').focus();
+});
+printButton.addEventListener('click',()=>window.print());
+render();
+</script></body></html>
