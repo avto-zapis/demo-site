@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мебель на заказ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#E8E8E6">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-bar">Демонстрация Nish Studio · данные формы остаются на устройстве</div>
+
+<header class="top">
+  <a class="logo" href="./"><i id="mark" aria-hidden="true"></i><span><b id="brand"></b><small id="subtitle"></small></span></a>
+  <a class="tel" id="contact"></a>
+</header>
+
+<nav class="categories" id="categories" aria-label="Виды мебели" hidden></nav>
+<section class="intro">
+  <h1 id="h1"></h1>
+  <p id="lead"></p>
+</section>
+
+<main class="calc">
+  <div class="panel" id="inputs">
+    <div class="pic" aria-hidden="true"><svg id="svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice"></svg><span class="tag" id="tag"></span></div><div class="room-labels"><span>Кухня</span><span>Гостиная</span></div>
+  </div>
+  <aside class="panel sum" id="sum" aria-labelledby="sum-h">
+    <p class="lbl" id="sum-h"></p>
+    <p class="big" id="total" aria-live="polite"></p>
+    <dl class="rows" id="rows"></dl>
+    <p class="cond" id="cond"></p>
+    <form id="form" novalidate>
+      <h2 id="fh"></h2>
+      <div class="f" id="fName"><label for="name">Имя</label><input id="name" autocomplete="given-name" maxlength="40"><p class="err">Напишите, как к вам обращаться</p></div>
+      <div class="f" id="fPhone"><label for="phone">Телефон</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"><p class="err">Нужно 10 или 11 цифр</p></div>
+      <div class="f"><label id="mLbl">Куда ответить</label>
+        <div class="seg sm" role="radiogroup" aria-labelledby="mLbl">
+          <label><input type="radio" name="m" value="Telegram" checked><span>Telegram</span></label>
+          <label><input type="radio" name="m" value="Max"><span>Max</span></label>
+          <label><input type="radio" name="m" value="Звонок"><span>Звонок</span></label>
+        </div>
+      </div>
+      <button class="go" type="submit" id="goBtn"></button>
+      <p class="privacy">Для просмотра используйте тестовые имя и номер.</p>
+    </form>
+    <div class="done" id="done" role="status">
+      <h2>Заявка подготовлена</h2>
+      <p>Проверьте параметры проекта и контакт для ответа.</p>
+      <div class="tgmsg"><div class="who">Сводка проекта</div><div class="b" id="owner"></div></div>
+      <button class="again" type="button" id="download">Скачать сводку</button>
+      <button class="again" type="button" id="again">Вернуться к проекту</button>
+    </div>
+  </aside>
+</main>
+
+<section class="more" aria-labelledby="gallery-title"><div class="panel"><h2 id="gallery-title">В галерее LION</h2><div class="lion-works">
+<figure><img src="works/work-one.jpg" alt="Светлая кухня с островом в галерее LION" loading="lazy"><figcaption>Светлая кухня с островом</figcaption></figure>
+<figure><img src="works/work-two.jpg" alt="Кухня и обеденная зона в общей светлой гамме" loading="lazy"><figcaption>Кухня и обеденная зона</figcaption></figure>
+<figure><img src="works/showroom.jpg" alt="Фотография мебели из карточки салона в 2ГИС" loading="lazy"><figcaption>Фото из карточки салона</figcaption></figure>
+</div><p class="src"><a href="https://lion-kursk.ru/">Сайт салона</a></p></div></section>
+<section class="more" id="more"></section>
+<a class="mbar" id="mbar" href="#sum"><span><small id="mlbl"></small><b id="total2"></b></span><span class="go2">К заявке</span></a>
+<p class="foot">Цвета и компоновки на схеме приведены для обсуждения. Точные размеры, материалы и стоимость согласуются с проектировщиком.</p>
+
+<script src="config.js"></script>
+<script src="pictures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
