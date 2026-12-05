@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Лист цветопроб · Мебель Energy</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><div><b>Мебель Energy</b><a href="https://mebel-energy.ru/fasady">Каталог фасадов</a></div></header>
+<main><div class="intro"><h1>Лист цветопроб</h1><p>Сопоставьте фрезеровку и покрытие двух фасадов. Готовый лист можно распечатать для согласования образцов.</p></div>
+<div class="project"><label for="project">Название проекта</label><input id="project" maxlength="70" placeholder="Например, кухня на Промышленной"></div>
+<div id="samples"></div>
+<div class="actions"><p>Фото показывают профиль фрезеровки. Цвет покрытия согласуйте по физическому образцу.</p><button id="print" type="button">Распечатать лист</button></div></main>
+<footer>Демонстрационный проект Nish Studio</footer>
+<template id="sample-template"><section class="sample"><div class="image"><img alt=""></div><div class="fields"><h2></h2><label>Артикул фасада<select class="profile"></select></label><p class="caption"></p><label>Покрытие<select class="finish"></select></label><label>Код цвета или декора<input class="code" maxlength="45" placeholder="Например, RAL 1019"></label></div></section></template>
+</body></html>
