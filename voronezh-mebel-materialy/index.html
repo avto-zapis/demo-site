@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Сочетания отделок · Воронеж-Мебель</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2eee6;color:#241e19;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(20px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #a99a8b;padding-block:20px}a{color:inherit;text-underline-offset:4px}main{padding-block:42px 25px}h1{font:500 clamp(2.6rem,6.6vw,5.25rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0;text-wrap:balance}.intro{margin:12px 0 23px;max-width:55ch}.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:#362b25;padding:clamp(12px,3vw,25px)}article{background:#fffcf6;min-width:0}article>div:not(.swatch){padding:15px}.swatch{display:grid;grid-template-rows:1fr 22px 1fr;height:174px}.top{background:var(--top)}.surface{background:var(--surface)}.bottom{background:var(--bottom)}label{display:grid;gap:4px;font-weight:650}select,button{font:inherit;min-height:44px;border-radius:4px}select{width:100%;border:1px solid #8e7c6d;background:white;padding-inline:7px;color:inherit}dl{margin:12px 0 0}dt{font-weight:700}dd{margin:0 0 6px}button{background:#69412e;color:white;border:0;padding:9px 16px;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #824c25;outline-offset:3px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 0}.actions p{margin:0;max-width:54ch}footer{padding-block:17px;border-top:1px solid #a99a8b;font-size:14px}@media(max-width:640px){.board{grid-template-columns:1fr}.actions{flex-direction:column;align-items:start}.swatch{height:130px}}@media print{body{background:white}header,footer,button,select{display:none!important}.board{background:white;padding:0;grid-template-columns:1fr 1fr}.swatch{print-color-adjust:exact}main{padding:0}h1{font-size:30px}}
+</style></head><body><header><b>Воронеж-Мебель</b><a href="https://t.me/s/voronezhmebel">Фото работ</a></header><main><h1>Сочетания отделок</h1><p class="intro">Сравните фасады и столешницы из выполненных проектов. Сохраните два варианта для обсуждения с дизайнером.</p><div class="board"></div><div class="actions"><p>Цвета на экране ориентировочные. Для согласования нужен образец материала.</p><button id="print" type="button">Распечатать сравнение</button></div></main><footer>Демонстрационный проект Nish Studio</footer>
+<template><article><div class="swatch" aria-hidden="true"><div class="top"></div><div class="surface"></div><div class="bottom"></div></div><div><label><span></span><select></select></label><dl><dt>Фасады</dt><dd class="facade"></dd><dt>Столешница</dt><dd class="counter"></dd></dl></div></article></template><script>
+const finishes = [
+ {id:'wotan',title:'Графит и Дуб Вотан',facade:'МДФ в плёнке ПВХ · Графит и Дуб Вотан',counter:'Пластик · Дуб Вотан',colors:['#323936','#97714e','#ab8159']},
+ {id:'cocobolo',title:'Белый софт тач и Кокоболо',facade:'МДФ в плёнке ПВХ · Белый софт тач',counter:'Пластик · Кокоболо',colors:['#f3ede0','#72543b','#f3ede0']},
+ {id:'wenge',title:'Венге и Капучино',facade:'Натуральный дуб и акрил · Венге и Капучино глянец',counter:'Искусственный камень',colors:['#47352d','#d5cabd','#9e8071']},
+];
+const key='voronezh-mebel-finish-pair-v1';
+let saved=[];
+try { const data=JSON.parse(localStorage.getItem(key)||'[]'); if(Array.isArray(data))saved=data; } catch {}
+const board=document.querySelector('.board');
+const choices=[];
+['Первое сочетание','Второе сочетание'].forEach((label,index)=>{
+ const card=document.querySelector('template').content.firstElementChild.cloneNode(true);
+ card.querySelector('label span').textContent=label;
+ const select=card.querySelector('select');
+ finishes.forEach(item=>select.add(new Option(item.title,item.id)));
+ select.value=finishes.some(item=>item.id===saved[index])?saved[index]:finishes[index].id;
+ choices.push(select);
+ function show(){
+  const item=finishes.find(candidate=>candidate.id===select.value);
+  card.querySelector('.facade').textContent=item.facade;
+  card.querySelector('.counter').textContent=item.counter;
+  ['top','surface','bottom'].forEach((part,i)=>card.style.setProperty('--'+part,item.colors[i]));
+ }
+ select.addEventListener('change',()=>{
+  show();
+  try {localStorage.setItem(key,JSON.stringify(choices.map(choice=>choice.value)));} catch {}
+ });
+ show();
+ board.append(card);
+});
+document.querySelector('#print').addEventListener('click',()=>window.print());
+</script></body></html>
