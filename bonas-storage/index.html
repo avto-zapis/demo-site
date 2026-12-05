@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Список для гардеробной · Бонас</title><style>
+*{box-sizing:border-box}body{margin:0;color:#28241e;background:#f8f6ef;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(20px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;padding-block:20px;border-bottom:1px solid #c8c0af;gap:14px}header b{font-size:23px}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(30px,5vw,65px) 25px}h1{font-size:clamp(2.4rem,6.3vw,5rem);line-height:1;letter-spacing:-.04em;margin:0;text-wrap:balance}.intro{max-width:60ch;margin:12px 0 24px}.layout{display:grid;grid-template-columns:1.28fr 1fr;border:1px solid #c8c0af}.stage{background:#292822;color:#fff;padding:22px;display:grid;align-content:center;gap:12px}.stage p{margin:0;color:#e3ddcf;font-size:14px}.rack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid #a69f8e;gap:3px;background:#a69f8e}.rack span{min-height:110px;padding:12px;display:grid;place-items:center;background:#39372e;color:#f3ecda;text-align:center;transition:background .15s,color .15s}.rack span.active{background:#edca84;color:#292014;font-weight:700}.controls{padding:22px;background:#fff}fieldset{border:0;padding:0;margin:0}legend{font-size:21px;font-weight:700;margin-bottom:8px}.choice{display:flex;align-items:center;gap:9px;min-height:45px;border-bottom:1px solid #e0d9ca}.choice input{width:19px;height:19px;accent-color:#83521d}.notes{display:grid;margin-top:13px;font-weight:650}textarea,button{font:inherit;border-radius:4px;min-height:44px}textarea{width:100%;margin-top:4px;padding:8px;border:1px solid #84775e;resize:vertical}.summary{display:flex;gap:15px;justify-content:space-between;align-items:flex-start;padding:20px 0}.summary h2,.summary p{margin:0}.summary ul{margin:5px 0;padding-left:22px}button{background:#744a20;color:white;border:0;padding:9px 16px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #865018;outline-offset:3px}footer{padding-block:17px;border-top:1px solid #c8c0af}.print-only{display:none}@media(max-width:680px){.layout{grid-template-columns:1fr}.stage,.controls{padding:15px}.summary{flex-direction:column}.rack span{min-height:70px}}@media(prefers-reduced-motion:reduce){.rack span{transition:none}}@media print{body{background:white}header,footer,.layout,button,.intro,#empty{display:none!important}.print-only{display:block;white-space:pre-wrap}main{padding:0}h1{font-size:30px}}
+</style></head><body><header><b>Бонас</b><a href="https://t.me/s/Bonas_Voronezh">Примеры гардеробных</a></header><main><h1>Список для гардеробной</h1><p class="intro">Отметьте нужные элементы и распечатайте пожелания для замерщика.</p><div class="layout"><div class="stage"><div class="rack" aria-hidden="true"><span data-rack="shelf">Проволочная полка</span><span data-rack="basket">Сетчатая корзина</span><span data-rack="trousers">Выдвижная брючница</span><span data-rack="shoes">Выдвижная обувница</span></div><p>Условная схема. Размеры и крепления уточняет замерщик.</p></div><div class="controls"><fieldset><legend>Что нужно для хранения</legend><label class="choice"><input type="checkbox" value="shelf">Проволочные полки</label><label class="choice"><input type="checkbox" value="basket">Сетчатые корзины</label><label class="choice"><input type="checkbox" value="trousers">Выдвижные брючницы</label><label class="choice"><input type="checkbox" value="shoes">Выдвижные обувницы</label></fieldset><label class="notes">Уточнения<textarea id="notes" rows="2" maxlength="240" placeholder="Например, обувь в двух рядах"></textarea></label></div></div><section class="summary"><div><h2>Пожелания к замеру</h2><p id="empty" role="status">Отметьте нужные элементы.</p><ul id="selected"></ul><p class="print-only" id="print-notes"></p></div><button id="print" type="button" disabled>Распечатать список</button></section></main><footer>Демонстрационный проект Nish Studio</footer><script>
+const inputs = [...document.querySelectorAll('input[type=checkbox]')];
+const notes = document.querySelector('#notes');
+const list = document.querySelector('#selected');
+const empty = document.querySelector('#empty');
+const printButton = document.querySelector('#print');
+const key = 'bonas-storage-preferences-v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  inputs.forEach(input => input.checked = Array.isArray(saved.items) && saved.items.includes(input.value));
+  notes.value = typeof saved.notes === 'string' ? saved.notes : '';
+} catch {}
+function update() {
+  const selected = inputs.filter(input => input.checked);
+  list.replaceChildren(...selected.map(input => {
+    const row = document.createElement('li');
+    row.textContent = input.labels[0].textContent.trim();
+    return row;
+  }));
+  inputs.forEach(input => {
+    document.querySelector('[data-rack="' + input.value + '"]').classList.toggle('active', input.checked);
+  });
+  document.querySelector('#print-notes').textContent = notes.value.trim();
+  empty.textContent = selected.length ? 'Выбрано элементов: ' + selected.length : 'Отметьте нужные элементы.';
+  printButton.disabled = selected.length === 0;
+  try { localStorage.setItem(key, JSON.stringify({items:selected.map(input=>input.value),notes:notes.value})); } catch {}
+}
+inputs.forEach(input=>input.addEventListener('change',update));
+notes.addEventListener('input',update);
+printButton.addEventListener('click',()=>window.print());
+update();
+</script></body></html>
