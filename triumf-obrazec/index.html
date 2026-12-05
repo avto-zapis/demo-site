@@ -1,0 +1,55 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Кухня по образцу · Триумф</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f2ed;color:#2d1f24;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(20px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;padding-block:20px;border-bottom:1px solid #c5b4b1;gap:12px}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(28px,6vw,67px) 25px}h1{font:500 clamp(2.6rem,6.6vw,5.25rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0}p{margin:0}.lead{max-width:60ch;margin:12px 0 23px}.workspace{display:grid;grid-template-columns:1.04fr 1fr;gap:16px}.photo{background:#56263d;color:white;padding:18px;align-self:start}.photo img{width:100%;max-height:430px;object-fit:contain;display:block;margin:10px 0}.photo img[hidden]{display:none}label{display:grid;gap:5px;font-weight:650}input,select,button{font:inherit;min-height:44px;border-radius:4px}input,select{width:100%;border:1px solid #89747d;background:#fff;color:#2d1f24;padding:7px}.photo input{padding:5px}.photo p{margin:10px 0 0}.fields{background:#fff;border:1px solid #c5b4b1;padding:16px;display:grid;gap:13px}.fields section{display:grid;gap:6px;border-bottom:1px solid #d8c9ca;padding-bottom:10px}.fields section:last-child{border-bottom:0}h2{font-size:21px;margin:0}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}button{background:#642d48;color:white;border:0;padding:9px 16px;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #9a5680;outline-offset:3px}footer{padding-block:16px;border-top:1px solid #c5b4b1;font-size:14px}.print-only{display:none}@media(max-width:680px){.workspace{grid-template-columns:1fr}.actions{align-items:flex-start;flex-direction:column}}@media print{body{background:white}header,footer,.fields,button,input,label,.actions,.lead,#photo-status{display:none!important}.workspace{display:block}.photo{background:white;color:black;padding:0}.photo img{max-height:280px}.print-only{display:block}main{padding:0}h1{font-size:32px}}
+</style></head><body><header><b>Кухни «Триумф»</b><a href="https://triumf-31.ru/catalog">Каталог</a></header><main><h1>Кухня по образцу</h1><p class="lead">Возьмите понравившийся пример и запишите, что сохранить и что изменить. Получится лист для обсуждения с дизайнером.</p><div class="workspace"><section class="photo"><label>Фото кухни<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label><img id="image" alt="Выбранный образец кухни" hidden><p id="photo-status" role="status">Фото выбирается на устройстве. Допустимы JPG, PNG и WebP до 12 МБ.</p></section><div class="fields"></div></div><ul id="print-list" class="print-only"></ul><div class="actions"><p id="count" role="status"></p><button id="print" type="button" disabled>Распечатать пожелания</button></div></main><footer>Демонстрационный проект Nish Studio</footer><template><section><h2></h2><label>Решение<select><option value="">Не выбрано</option><option>Сохранить</option><option>Изменить</option><option>Обсудить</option></select></label><label>Пояснение<input maxlength="120"></label></section></template>
+<script>
+const parts=['Фасады','Столешница','Компоновка'];
+const key='triumf-reference-v1';
+let saved=[];
+try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data))saved=data;}catch{}
+const printButton=document.querySelector('#print');
+const list=document.querySelector('#print-list');
+const image=document.querySelector('#image');
+const file=document.querySelector('#file');
+const message=document.querySelector('#photo-status');
+let source='';
+const entries=parts.map((part,index)=>{
+ const section=document.querySelector('template').content.firstElementChild.cloneNode(true);
+ section.querySelector('h2').textContent=part;
+ const choice=section.querySelector('select'),note=section.querySelector('input');
+ choice.setAttribute('aria-label',part+' — решение');note.setAttribute('aria-label',part+' — пояснение');
+ note.placeholder=['Например, матовые фасады','Например, светлее образца','Например, добавить пенал'][index];
+ if(saved[index]){
+  if([...choice.options].some(option=>option.value===saved[index].choice))choice.value=saved[index].choice;
+  if(typeof saved[index].note==='string')note.value=saved[index].note.slice(0,120);
+ }
+ document.querySelector('.fields').append(section);
+ return {part,choice,note};
+});
+function update(){
+ const rows=entries.map(({part,choice,note})=>({part,choice:choice.value,note:note.value.trim()}));
+ const filled=rows.filter(row=>row.choice||row.note);
+ list.replaceChildren(...filled.map(row=>{
+  const li=document.createElement('li');
+  li.textContent=[row.part,row.choice,row.note].filter(Boolean).join(' · ');
+  return li;
+ }));
+ document.querySelector('#count').textContent=filled.length?'Заполнено разделов: '+filled.length:'Добавьте хотя бы одно пожелание.';
+ printButton.disabled=filled.length===0;
+ try{localStorage.setItem(key,JSON.stringify(rows));}catch{}
+}
+entries.forEach(({choice,note})=>{choice.addEventListener('change',update);note.addEventListener('input',update);});
+file.addEventListener('change',()=>{
+ if(source)URL.revokeObjectURL(source);
+ source='';image.hidden=true;image.removeAttribute('src');
+ const selected=file.files[0];
+ if(!selected){message.textContent='Выберите фото при необходимости.';return;}
+ if(!['image/png','image/jpeg','image/webp'].includes(selected.type)||selected.size>12*1024*1024){
+  file.value='';message.textContent='Выберите JPG, PNG или WebP до 12 МБ.';return;
+ }
+ source=URL.createObjectURL(selected);
+ image.src=source;
+});
+image.addEventListener('load',()=>{image.hidden=false;message.textContent='Фото добавлено в лист.';});
+image.addEventListener('error',()=>{image.hidden=true;message.textContent='Фото не удалось открыть. Выберите другой файл.';});
+printButton.addEventListener('click',()=>window.print());update();
+</script></body></html>
