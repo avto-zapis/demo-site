@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Замер проёма · Ash Tree</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14251e;background:#f6f5ef;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(20px,5vw,68px)}header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:22px;border-bottom:1px solid #b7c0b5}header b{font-size:21px}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(32px,6vw,80px) 25px}h1{font:500 clamp(2.6rem,6.6vw,5.25rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0;text-wrap:balance}.intro{max-width:60ch;margin:12px 0 25px}.work{display:grid;grid-template-columns:1fr 1.65fr;border:1px solid #aeb9af}.fields{background:white;padding:22px;display:grid;gap:12px}label{display:grid;gap:4px;font-weight:650}input,textarea,button{font:inherit;min-height:44px;border-radius:4px}input,textarea{width:100%;border:1px solid #788779;padding:8px}textarea{resize:vertical;min-height:68px}.board{position:relative;background:#17382d;color:#fff;min-height:320px;display:grid;place-items:center;padding:35px 36px 55px}.drawing{width:100%;height:100%;max-height:300px;display:grid;place-items:center;position:relative}.opening{width:70%;height:50%;min-height:30px;border:2px solid #e0dfb6;background:repeating-linear-gradient(45deg,#244a3a,#244a3a 8px,#214535 8px,#214535 10px);position:relative}.dim{font-size:14px;white-space:nowrap;position:absolute}.dim-x{width:100%;text-align:center;bottom:-30px;border-top:1px solid #d6e5d7}.dim-y{top:50%;left:-48px;width:70px;text-align:center;transform:translateY(-50%) rotate(-90deg)}figure{margin:0}figcaption{position:absolute;bottom:15px;left:20px;font-size:14px;color:#e3e7d8}.actions{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:16px}.actions p{margin:0;max-width:60ch;color:#37463d}button{color:white;background:#2c563e;border:0;padding:10px 16px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #176a49;outline-offset:3px}footer{border-top:1px solid #b7c0b5;padding-block:16px 24px;font-size:14px}.print-only{display:none}@media(max-width:680px){.work{grid-template-columns:1fr}.actions{align-items:flex-start;flex-direction:column}.board{min-height:270px}}@media print{body{background:white}header,footer,.fields,button,.intro{display:none}main{padding:0}.work{display:block}.board{background:#fff;color:#000;min-height:220px}.opening{border-color:#000}.dim-x{border-color:#000}figcaption{color:#000}.print-only{display:block}h1{font-size:32px}}
+</style></head>
+<body><header><b>Ash Tree</b><a href="https://ash-tree.clients.site/">Столярная мастерская</a></header><main><h1>Замер лестничного проёма</h1><p class="intro">Запишите три размера. Получится лист, который можно распечатать для обсуждения с мастером.</p>
+<div class="work"><form class="fields"><label>Длина проёма, мм<input id="length" type="number" min="1" max="30000" step="1" required></label><label>Ширина проёма, мм<input id="width" type="number" min="1" max="30000" step="1" required></label><label>Высота между чистыми полами, мм<input id="height" type="number" min="1" max="30000" step="1" required></label><label>Примечание<textarea id="notes" maxlength="240" rows="2" placeholder="Например, у проёма есть балка"></textarea></label></form>
+<figure class="board"><div class="drawing" aria-hidden="true"><div class="opening"><span class="dim dim-x" id="dim-x">Длина</span><span class="dim dim-y" id="dim-y">Ширина</span></div></div><figcaption>Вид сверху. Пропорции условные.</figcaption></figure></div>
+<p class="print-only" id="summary"></p><p class="print-only" id="note-print"></p>
+<div class="actions"><p id="status" role="status">Введите все три размера в миллиметрах.</p><button id="print" type="button" disabled>Распечатать замер</button></div></main><footer>Демонстрационный проект Nish Studio</footer>
+<script>
+const form = document.querySelector('form');
+const lengthInput = document.querySelector('#length');
+const widthInput = document.querySelector('#width');
+const heightInput = document.querySelector('#height');
+const noteInput = document.querySelector('#notes');
+const printButton = document.querySelector('#print');
+function update() {
+  const valid = form.matches(':valid');
+  document.querySelector('#dim-x').textContent = lengthInput.validity.valid ? lengthInput.valueAsNumber + ' мм' : 'Длина';
+  document.querySelector('#dim-y').textContent = widthInput.validity.valid ? widthInput.valueAsNumber + ' мм' : 'Ширина';
+  document.querySelector('#summary').textContent = valid
+    ? 'Проём: ' + lengthInput.valueAsNumber + ' × ' + widthInput.valueAsNumber + ' мм. Между чистыми полами: ' + heightInput.valueAsNumber + ' мм.'
+    : '';
+  document.querySelector('#note-print').textContent = noteInput.value.trim();
+  document.querySelector('#status').textContent = valid ? 'Замеры готовы к печати. Мастер уточнит их перед проектированием.' : 'Введите три целых положительных размера в миллиметрах.';
+  printButton.disabled = !valid;
+}
+form.addEventListener('input', update);
+form.addEventListener('submit', event => event.preventDefault());
+printButton.addEventListener('click', () => window.print());
+update();
+</script></body></html>
