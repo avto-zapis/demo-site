@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Замер кухонной стены · Мебельный мастер‑31</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142841;background:#f2f7fc;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(18px,5vw,65px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:19px;border-bottom:1px solid #aec5da}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(30px,5vw,70px)}h1{font-size:clamp(2.4rem,6.6vw,5rem);line-height:1;letter-spacing:-.04em;margin:0;text-wrap:balance}.intro{max-width:59ch;margin:12px 0 23px}.work{display:grid;grid-template-columns:1fr 1.5fr;gap:16px}.control,.view{min-width:0;border:1px solid #aebed0;padding:16px;background:white}.view{background:#e5f1fb}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}label{display:grid;gap:3px;font-weight:650}input,select,button{font:inherit;min-height:44px;border-radius:4px}input,select{width:100%;padding:5px;border:1px solid #68809a;background:white;color:#142841}h2{font-size:20px;margin:0 0 8px}form{border-top:1px solid #aebed0;margin-top:12px;padding-top:12px;display:grid;gap:8px}button{background:#204b78;color:#fff;border:0;padding:8px 13px;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #aa511b;outline-offset:3px}.drawing{height:clamp(170px,29vw,320px);position:relative;margin:14px 11px 8px;border:2px solid #36597c;background:repeating-linear-gradient(90deg,transparent 0 19px,#c0d5e8 19px 20px),repeating-linear-gradient(transparent 0 19px,#c0d5e8 19px 20px)}.point{position:absolute;transform:translate(-50%,50%);background:#8c4318;color:#fff;min-width:22px;text-align:center;border-radius:50%;font-weight:700;font-size:14px}.view p{margin:7px 0}.view ol{padding-left:23px;margin:0}.view li{padding-block:5px;overflow-wrap:anywhere}.remove{background:white;color:#204b78;border:1px solid #68809a;margin-left:6px;min-height:32px}.actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:13px}.actions p{margin:0}footer{border-top:1px solid #aec5da;padding-block:17px;font-size:14px}@media(max-width:680px){.work{grid-template-columns:1fr}.actions{align-items:start;flex-direction:column}}@media print{body{background:#fff}header,footer,.control,button,.intro,.actions{display:none!important}.work{display:block}.drawing{print-color-adjust:exact}main{padding:0}h1{font-size:32px}}
+</style></head>
+<body><header><b>Мебельный мастер‑31</b><a href="https://yandex.com/maps/org/mebelny_master31/75409363494/">Адрес мастерской</a></header><main><h1>Замер кухонной стены</h1><p class="intro">Запишите размеры стены и отметьте воду, розетки и выступы. Распечатайте схему для обсуждения с мастером.</p><div class="work"><section class="control"><h2>Размеры стены</h2><div class="pair"><label>Длина, мм<input id="length" type="number" min="1" max="20000" required value="3200"></label><label>Высота, мм<input id="height" type="number" min="1" max="10000" required value="2600"></label></div><form><h2>Добавить отметку</h2><label>Что отметить<select id="type"><option>Вода</option><option>Розетка</option><option>Выступ</option></select></label><div class="pair"><label>Слева, мм<input id="x" type="number" min="0" required></label><label>От пола, мм<input id="y" type="number" min="0" required></label></div><button id="add">Добавить на схему</button></form></section><section class="view"><h2>Вид стены спереди</h2><p id="dimensions"></p><div class="drawing" aria-hidden="true"></div><ol id="items"></ol></section></div><div class="actions"><p id="status" role="status">Введите координаты от левого края и пола.</p><button id="print" type="button">Распечатать замер</button></div></main><footer>Демонстрационный проект Nish Studio</footer>
+<script>
+const byId=id=>document.getElementById(id);
+const lengthInput=byId('length'),heightInput=byId('height');
+const key='mebmaster31-wall-v1';
+const known=['Вода','Розетка','Выступ'];
+const form=document.querySelector('form');
+const status=byId('status');
+let points=[];
+try {
+ const data=JSON.parse(localStorage.getItem(key)||'{}');
+ if(Number.isInteger(data.w)&&data.w>0&&data.w<=20000)lengthInput.value=data.w;
+ if(Number.isInteger(data.h)&&data.h>0&&data.h<=10000)heightInput.value=data.h;
+ if(Array.isArray(data.points)) points=data.points.filter(p=>p&&known.includes(p.type)&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0).slice(0,50);
+} catch {}
+function render(){
+ const w=lengthInput.valueAsNumber,h=heightInput.valueAsNumber;
+ const valid=lengthInput.validity.valid&&heightInput.validity.valid;
+ const outside=valid&&points.some(p=>p.x>w||p.y>h);
+ const drawing=document.querySelector('.drawing'), list=byId('items');
+ drawing.replaceChildren();list.replaceChildren();
+ byId('dimensions').textContent=valid?w+' × '+h+' мм':'Укажите размеры стены.';
+ byId('add').disabled=!valid||points.length>=50;
+ byId('print').disabled=!valid||outside;
+ points.forEach((point,index)=>{
+  const inside=valid&&point.x<=w&&point.y<=h;
+  const row=document.createElement('li');
+  row.textContent=point.type+' · '+point.x+' мм слева, '+point.y+' мм от пола'+(valid&&!inside?' · за пределами стены':'');
+  const remove=document.createElement('button');
+  remove.type='button';remove.className='remove';remove.textContent='Убрать';
+  remove.setAttribute('aria-label','Убрать отметку '+(index+1));
+  remove.addEventListener('click',()=>{points.splice(index,1);render();byId('type').focus();});
+  row.append(remove);list.append(row);
+  if(inside){
+   const dot=document.createElement('span');dot.className='point';dot.textContent=index+1;
+   dot.style.left=point.x/w*100+'%';dot.style.bottom=point.y/h*100+'%';drawing.append(dot);
+  }
+ });
+ status.textContent=outside?'Уточните размеры стены или уберите отметки за её пределами.':'Введите координаты от левого края и пола.';
+ if(valid){try{localStorage.setItem(key,JSON.stringify({w,h,points}));}catch{}}
+}
+form.addEventListener('submit',event=>{
+ event.preventDefault();
+ const x=byId('x').valueAsNumber,y=byId('y').valueAsNumber;
+ if(x>lengthInput.valueAsNumber||y>heightInput.valueAsNumber){
+  status.textContent='Отметка за пределами стены. Проверьте расстояния.';return;
+ }
+ if(points.length>=50)return;
+ points.push({type:byId('type').value,x,y});
+ form.reset();render();byId('type').focus();
+});
+[lengthInput,heightInput].forEach(input=>input.addEventListener('input',render));
+byId('print').addEventListener('click',()=>window.print());
+render();
+</script></body></html>
