@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Стул под стол · Табурет</title><style>
+*{box-sizing:border-box}body{margin:0;color:#282732;background:#f8f2f0;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(18px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid #c8b7b7}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(30px,5vw,66px) 25px}h1{font-size:clamp(2.5rem,7vw,5.2rem);line-height:1;letter-spacing:-.04em;margin:0}p{margin:0}.lead{max-width:58ch;margin:12px 0 22px}.table-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:12px;border-block:1px solid #bca9a9;margin-bottom:16px}.chair-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}section.card{padding:16px;background:#fff;border:1px solid #c5b5b5;min-width:0}section.card:nth-child(2){--chair:#6b3f63}h2{font-size:21px;margin:0 0 8px}label{display:grid;gap:4px;margin-bottom:7px;font-weight:650}input,button{font:inherit;min-height:44px;border-radius:4px}input{width:100%;border:1px solid #8a7b86;padding:7px 8px;color:inherit}.sketch{height:150px;position:relative;margin:10px 0;background:#f4efed;overflow:hidden}.table{position:absolute;inset:20% 12% 12%;border:6px solid #353441;border-bottom:0}.chair{position:absolute;width:var(--width,0);height:var(--height,0);background:var(--chair,#2d6869);left:50%;bottom:12%;transform:translateX(-50%);opacity:.85}.status{font-weight:650}.actions{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}.actions p{max-width:54ch}button{background:#39314a;color:white;border:0;padding:9px 16px;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #694369;outline-offset:3px}footer{padding-block:16px;border-top:1px solid #c8b7b7}.print-only{display:none}@media(max-width:650px){.chair-grid{grid-template-columns:1fr}.actions{flex-direction:column;align-items:start}}@media print{body{background:white}header,footer,.table-size,section.card label,button{display:none}.chair-grid{grid-template-columns:1fr 1fr}.print-only{display:block}.chair{print-color-adjust:exact}main{padding:0}h1{font-size:32px}}
+</style></head><body><header><b>Табурет</b><a href="https://belgorod.spravka.city/company/taburet-18">Адрес салона</a></header><main><h1>Стул под стол</h1><p class="lead">Сравните два стула и проверьте, помещаются ли они между ножками и под столешницей.</p><div class="table-size"><label>Между ножками, мм<input id="gap" type="number" min="1" max="8000" value="560" required></label><label>Под столешницей, мм<input id="clear" type="number" min="1" max="4000" value="670" required></label></div><p class="print-only" id="table-print"></p><div class="chair-grid"></div><div class="actions"><p>Для замера берите самую широкую часть стула и высоту подлокотников от пола.</p><button id="print" type="button">Распечатать сравнение</button></div></main><footer>Демонстрационный проект Nish Studio</footer>
+<template><section class="card"><h2></h2><label>Название модели<input class="name" maxlength="60" placeholder="Например, название из каталога"></label><label>Ширина стула, мм<input class="wide" type="number" min="1" max="3000" required></label><label>Высота подлокотников, мм<input class="arm" type="number" min="0" max="3000" required></label><div class="sketch" aria-hidden="true"><div class="table"></div><div class="chair"></div></div><p class="status" role="status"></p><p class="print-only"></p></section></template>
+<script>
+const grid=document.querySelector('.chair-grid');
+const inputs=[document.querySelector('#gap'),document.querySelector('#clear')];
+const print=document.querySelector('#print');
+const key='taburet-clearance-v1';
+const cards=[];
+[['Первый стул',470,610],['Второй стул',530,690]].forEach(([title,w,h])=>{
+ const card=document.querySelector('template').content.firstElementChild.cloneNode(true);
+ card.querySelector('h2').textContent=title;
+ const fields=[...card.querySelectorAll('input')];fields[1].value=w;fields[2].value=h;
+ cards.push({card,fields,title});inputs.push(...fields);grid.append(card);
+});
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'[]');
+ if(Array.isArray(saved))inputs.forEach((f,i)=>{
+  if(typeof saved[i]!=='string')return;
+  if(f.type==='text'){f.value=saved[i].slice(0,60);return;}
+  const value=Number(saved[i]);
+  if(saved[i]&&Number.isInteger(value)&&value>=Number(f.min)&&value<=Number(f.max))f.value=value;
+ });
+}catch{}
+function detail(gap,label){return gap>0?'Запас '+gap+' мм '+label:gap<0?'Не хватает '+(-gap)+' мм '+label:'Без зазора '+label;}
+function render(){
+ const [width,height]=inputs;
+ const validTable=width.validity.valid&&height.validity.valid;
+ document.querySelector('#table-print').textContent=validTable?'Между ножками '+width.value+' мм · под столешницей '+height.value+' мм.':'';
+ print.disabled=!inputs.every(field=>field.validity.valid);
+ cards.forEach(({card,fields,title})=>{
+  const [name,w,h]=fields;
+  const valid=validTable&&w.validity.valid&&h.validity.valid;
+  card.querySelector('h2').textContent=name.value.trim()||title;
+  card.querySelector('.status').textContent=valid?detail(width.valueAsNumber-w.valueAsNumber,'по ширине')+'. '+(h.valueAsNumber===0?'Без подлокотников.':detail(height.valueAsNumber-h.valueAsNumber,'по высоте')+'.'):'Введите целые размеры.';
+  card.querySelector('.print-only').textContent=valid?'Ширина '+w.value+' мм · подлокотники '+h.value+' мм.':'';
+  card.style.setProperty('--width',valid?Math.min(100,w.valueAsNumber/width.valueAsNumber*76)+'%':'0%');
+  card.style.setProperty('--height',valid?Math.min(88,h.valueAsNumber/height.valueAsNumber*68)+'%':'0%');
+ });
+ if(!print.disabled){try{localStorage.setItem(key,JSON.stringify(inputs.map(f=>f.value)));}catch{}}
+}
+inputs.forEach(field=>field.addEventListener('input',render));
+print.addEventListener('click',()=>window.print());render();
+</script></body></html>
