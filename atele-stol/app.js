@@ -3,6 +3,7 @@ const ids = ['nw', 'nd', 'dw', 'dd', 'cd'];
 const fields = ids.map(get);
 const sliders = ids.map(id => get(id + '-range'));
 const key = 'atele-desk-fit-v1';
+const modelKey = 'atele-desk-model-v1';
 const catalog = document.querySelector('[name=model][value=catalog]');
 const custom = document.querySelector('[name=model][value=custom]');
 const plan = get('plan');
@@ -99,7 +100,7 @@ function render() {
   get('niche-size').textContent = valid ? nw + ' × ' + nd + ' мм' : '—';
   get('desk-size').textContent = valid ? dw + ' × ' + dd + ' мм' : '—';
   get('chair-size').textContent = valid ? cd + ' мм' : '—';
-  get('print').disabled = !valid;
+  get('print').disabled = get('lead-open').disabled = get('download').disabled = !valid;
   plan.classList.toggle('preview-invalid', !valid);
   const view = document.querySelector('[name=view]:checked').value;
   plan.dataset.view = view;
@@ -108,7 +109,10 @@ function render() {
   if (valid) {
     draw(...values);
     drawRoom(...values);
-    try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+    try {
+      localStorage.setItem(key, JSON.stringify(values));
+      localStorage.setItem(modelKey, catalog.checked ? 'catalog' : 'custom');
+    } catch {}
   }
 }
 
@@ -131,6 +135,7 @@ fields.forEach((field, i) => {
   });
 });
 if (get('dw').valueAsNumber !== 1200 || get('dd').valueAsNumber !== 600) custom.checked = true;
+try { if (localStorage.getItem(modelKey) === 'custom') custom.checked = true; } catch {}
 
 catalog.addEventListener('change', () => {
   get('dw').value = 1200;

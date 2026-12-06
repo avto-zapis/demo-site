@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script type="application/json" id="atelier-booking-config">{"mode":"demo","url":"https://vgiikbkmiihfrvcjdxks.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnaWlrYmttaWloZnJ2Y2pkeGtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNTA5MDcsImV4cCI6MjEwODkyNjkwN30.0BFr68r0UO5E3dPwnN7owfYvFl_GvN4ldCcfvmUBbVU","slug":"limonad","service":"b089781c-d8b0-4870-8b36-ecde5753ebe1","owner":"https://avto-zapis.github.io/limonad/admin"}</script>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f2ede8">
 <title>Стол в нише · Ателье мебели</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=atelie-2"><script defer src="app.js?v=atelie-2"></script>
+<link rel="stylesheet" href="style.css?v=atelie-4"><script defer src="app.js?v=atelie-4"></script>
+<script defer src="request.js?v=atelie-4"></script>
 </head><body>
 <div class="demo-bar">Пример конструктора для «Ателье мебели», сделан в Nish Studio.</div>
 <header class="top"><a class="logo" href="#top"><i aria-hidden="true">А</i><span><b>Ателье мебели</b><small>Мебель на заказ, Воронеж</small></span></a><a class="tel" href="tel:+79202295766">+7 (920) 229-57-66</a></header>
@@ -34,9 +36,26 @@
 <p class="lbl" id="sum-title">Проверка размеров</p><p class="big" id="result" role="status"></p>
 <dl class="rows"><div><dt>По ширине</dt><dd id="by-width"></dd></div><div><dt>По глубине</dt><dd id="by-depth"></dd></div><div><dt>Ниша</dt><dd id="niche-size"></dd></div><div><dt>Стол</dt><dd id="desk-size"></dd></div><div><dt>Место для стула</dt><dd id="chair-size"></dd></div></dl>
 <p class="cond">Стол на схеме стоит по центру ниши. Плинтус, окно и розетки проверьте на замере.</p>
-<div class="print-actions"><h2>Эскиз для мастера</h2><p>На листе будут план, размеры ниши и стола и свободное место.</p><button class="go" type="button" id="print">Распечатать эскиз</button></div>
+<div class="print-actions"><h2>Эскиз для мастера</h2><p>На листе будут план, размеры ниши и стола и свободное место.</p><button class="go" type="button" id="lead-open" hidden>Отправить заявку</button><button class="again" type="button" id="print">Распечатать эскиз</button><button class="again" type="button" id="download">Скачать сводку</button></div>
 </aside>
 </main>
 <section class="more" aria-label="Каталог и контакты"><div class="panel"><h2>Из каталога «Ателье мебели»</h2><div class="ph catalog"><figure><img src="desk.webp" alt="Письменный стол цвета орех с правой тумбой" width="756" height="600" loading="lazy"><figcaption><strong>Письменный стол</strong><small>Орех · 1200 × 600 × 760 мм</small></figcaption></figure><figure><img src="kitchen.webp" alt="Графитовый кухонный гарнитур" width="767" height="534" loading="lazy"><figcaption><strong>Кухонный гарнитур</strong><small>Графит · 2 метра</small></figcaption></figure><figure><img src="hall.webp" alt="Белая прихожая с зеркалом и тумбой" width="800" height="600" loading="lazy"><figcaption><strong>Прихожая</strong><small>Зеркало и тумба</small></figcaption></figure></div><p class="src"><a href="https://atele-mebeli-leninskij-prospekt.clients.site/#catalog">Источник фотографий</a></p></div><div class="panel"><h2>Контакты</h2><div class="contacts"><a href="tel:+79202295766">+7 (920) 229-57-66</a><a href="https://atele-mebeli-leninskij-prospekt.clients.site/#contacts">Воронеж, Ленинский проспект, 99</a></div></div></section>
 <a class="mbar" id="mbar" href="#sum"><span><small>Проверка размеров</small><b id="mobile-result"></b></span><span class="go2">К результату</span></a>
+<dialog class="lead-dialog panel" id="lead-dialog" aria-labelledby="lead-title">
+<form id="lead-form">
+<div class="lead-head"><h2 id="lead-title">Заявка на стол</h2><button class="again" type="button" id="lead-close" aria-label="Закрыть форму">Закрыть</button></div>
+<dl class="rows" id="lead-dimensions" aria-label="Размеры заявки"></dl>
+<div id="lead-demo-info" hidden><p>Проверка отправки в демо-кабинет. Имя, телефон и пожелания в примере условные.</p></div>
+<div id="lead-real-fields"><div class="f"><label for="lead-name">Имя</label><input id="lead-name" name="name" autocomplete="given-name" maxlength="80" minlength="2" required></div>
+<div class="f"><label for="lead-phone">Телефон</label><input id="lead-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+7 900 000-00-00" required></div>
+<div class="f"><label for="lead-material">Материал</label><input id="lead-material" name="material" maxlength="60" placeholder="Например, ЛДСП, цвет орех"></div>
+<div class="f"><label for="lead-comment">Комментарий</label><textarea id="lead-comment" name="comment" rows="2" maxlength="100"></textarea></div>
+<div class="f"><label for="lead-wishes">Дополнительные пожелания</label><textarea id="lead-wishes" name="wishes" rows="2" maxlength="100" placeholder="Например, отверстие под кабель"></textarea></div>
+<p class="privacy">Имя, телефон и эскиз получит «Ателье мебели» для ответа на заявку.</p></div>
+<div class="lead-trap" aria-hidden="true"><label>Сайт <input name="website" tabindex="-1" autocomplete="off"></label></div>
+<p id="lead-status" role="status" aria-live="polite"></p>
+<button class="go" type="submit" id="lead-send">Отправить заявку</button>
+<a class="again" id="lead-owner" target="_blank" rel="noopener" hidden>Открыть демо-кабинет</a>
+</form>
+</dialog>
 </body></html>
