@@ -99,7 +99,7 @@ function render() {
   get('niche-size').textContent = valid ? nw + ' × ' + nd + ' мм' : '—';
   get('desk-size').textContent = valid ? dw + ' × ' + dd + ' мм' : '—';
   get('chair-size').textContent = valid ? cd + ' мм' : '—';
-  get('print').disabled = !valid;
+  get('print').disabled = get('download').disabled = !valid;
   plan.classList.toggle('preview-invalid', !valid);
   const view = document.querySelector('[name=view]:checked').value;
   plan.dataset.view = view;
@@ -145,6 +145,24 @@ custom.addEventListener('change', render);
 document.querySelectorAll('[name=view]').forEach(input => input.addEventListener('change', render));
 
 get('print').addEventListener('click', () => window.print());
+get('download').addEventListener('click', () => {
+  if (!fields.every(field => field.validity.valid)) return;
+  const rows = [
+    'Ателье мебели. Эскиз стола',
+    'Модель: ' + (catalog.checked ? 'Письменный стол из каталога, орех' : 'Стол по своим размерам'),
+    'Ниша: ' + get('niche-size').textContent,
+    'Стол: ' + get('desk-size').textContent,
+    'Место для стула: ' + get('chair-size').textContent,
+    'По ширине: ' + get('by-width').textContent,
+    'По глубине: ' + get('by-depth').textContent,
+  ];
+  const url = URL.createObjectURL(new Blob([rows.join('\n')], {type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'atele-stol-eskiz.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 const bar = get('mbar');
 new IntersectionObserver(([entry]) => {
   bar.classList.toggle('off', entry.isIntersecting);

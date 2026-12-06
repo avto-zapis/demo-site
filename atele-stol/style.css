@@ -167,3 +167,5 @@ button:disabled{opacity:.55;cursor:default}
   #plan #drawing{display:block!important}
   .intro{padding:0 12px 8px}
 }
+
+.print-actions .again{width:100%;margin-top:8px}
