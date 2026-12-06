@@ -20,6 +20,7 @@ function fields() {
     const label = document.createElement('label');
     label.textContent = 'Секция '+(i+1);
     const select = document.createElement('select');
+    select.className = 'txt';
     select.setAttribute('aria-label', 'Секция '+(i+1));
     Object.entries(modules).forEach(([id,title]) => select.add(new Option(title,id)));
     select.value = value;
@@ -36,11 +37,12 @@ function scene() {
     if(content)node.textContent=content;
     svg.append(node);
   }
-  const span = 280 + (width.valueAsNumber-1200)/3000*220;
+  const span = 280 + (width.valueAsNumber-1200)/3000*240;
   const start = (640-span)/2, step = span/count;
   const line = (x1,y1,x2,y2,stroke='#424b3d',sw=4) => shape('line',{x1,y1,x2,y2,stroke,'stroke-width':sw,'stroke-linecap':'round'});
-  shape('rect',{x:0,y:0,width:640,height:410,fill:'#e8ebe1'});
-  line(34,346,606,346,'#a4aa98',2);
+  shape('rect',{x:0,y:0,width:640,height:410,fill:'#eeebe7'});
+  shape('rect',{x:0,y:346,width:640,height:64,fill:'#ded8cf'});
+  line(34,346,606,346,'#b3a998',2);
   line(start,55,start+span,55);
   for(let i=0;i<=count;i++)line(start+i*step,55,start+i*step,335);
   fills.slice(0,count).forEach((type,i)=>{
@@ -66,12 +68,16 @@ function render(){
   const valid = width.validity.valid;
   q('#error').textContent = valid ? '' : 'Введите ширину от 1200 до 4200 мм.';
   q('#size').textContent = valid ? width.value + ' мм' : 'Укажите ширину';
-  q('#summary').textContent = valid ? 'Стена ' + width.value + ' мм · секций: '+count : 'Проверьте размер стены.';
+  const total = valid ? width.value + ' мм' : 'Уточните ширину';
+  q('#total').textContent = q('#total2').textContent = total;
+  q('#summary').textContent = valid ? 'Ширина стены · секций: '+count : 'Проверьте размер стены.';
   q('#print').disabled=q('#download').disabled=!valid;
   q('#rack').style.visibility=valid?'visible':'hidden';
-  q('#details').replaceChildren(...[...lines(), ...(note.value.trim()?['Заметка · '+note.value.trim()]:[])].map(value=>{
-    const row=document.createElement('li');row.textContent=value;return row;
+  q('#details').replaceChildren(...fills.slice(0,count).map((id,i)=>{
+    const row=document.createElement('div'), label=document.createElement('dt'), value=document.createElement('dd');
+    label.textContent='Секция '+(i+1);value.textContent=modules[id];row.append(label,value);return row;
   }));
+  q('#print-note').textContent=note.value.trim() ? 'Заметка · '+note.value.trim() : '';
   if(valid){
     scene();
     try { localStorage.setItem(key,JSON.stringify({width:width.valueAsNumber,count,fills,note:note.value})); } catch {}
@@ -83,7 +89,7 @@ document.querySelectorAll('[name=count]').forEach(input=>input.addEventListener(
 note.addEventListener('input',render);
 q('#print').addEventListener('click',()=>window.print());
 q('#download').addEventListener('click',()=>{
-  const text=['Бонас · эскиз гардеробной',q('#summary').textContent,...lines(),note.value.trim()].filter(Boolean).join('\n');
+  const text=['Бонас · эскиз гардеробной',q('#total').textContent+' · '+q('#summary').textContent,...lines(),note.value.trim()].filter(Boolean).join('\n');
   const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download='bonas-eskiz.txt';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);

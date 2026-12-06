@@ -1,8 +1,29 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Конструктор гардеробной · Бонас</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
-<body><header class="top"><div class="brand"><b>Бонас</b><span>Металлические системы хранения</span></div><a href="https://t.me/s/Bonas_Voronezh">Примеры работ ↗</a></header>
-<main><div class="intro"><h1>Соберите свою гардеробную</h1><p>Задайте ширину, выберите секции и соберите эскиз для замера.</p></div>
-<div class="layout"><section class="panel visual"><div class="visual-head"><h2>Вид спереди</h2><span id="size" class="chip"></span></div><div class="scene"><svg id="rack" viewBox="0 0 640 410" role="img" aria-label="Схема гардеробной"></svg></div><div class="summary"><h2>Ваш комплект</h2><p id="summary" aria-live="polite"></p><ol id="details"></ol></div><p class="caption">Эскиз для обсуждения. Размеры секций и крепления уточняет замерщик.</p><div class="actions"><button id="print" type="button">Распечатать эскиз</button><button id="download" type="button">Скачать список</button></div></section>
-<section class="panel controls"><fieldset><legend>Ширина стены</legend><div class="measure"><input id="range" type="range" min="1200" max="4200" step="50" value="2400" aria-label="Ширина стены, ползунок"><label><input id="width" type="number" min="1200" max="4200" step="1" value="2400" required aria-label="Ширина стены, миллиметры"><span>мм</span></label></div><p id="error" role="status"></p></fieldset>
-<fieldset><legend>Количество секций</legend><div class="seg"><label><input type="radio" name="count" value="2"> <span>Две</span></label><label><input type="radio" name="count" value="3" checked> <span>Три</span></label></div></fieldset>
-<fieldset><legend>Наполнение секций</legend><div id="options"></div></fieldset><label class="note">Заметка для замерщика<textarea id="note" rows="2" maxlength="240" placeholder="Например, слева розетка"></textarea></label></section></div></main><footer>Демонстрационный проект Nish Studio</footer></body></html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бонас: конструктор гардеробной</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#E8E8E6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<div class="demo-bar">Пример конструктора для «Бонаса», сделан в Nish Studio.</div>
+<header class="top"><a class="logo" href="#"><i aria-hidden="true">Б</i><span><b>Бонас</b><small>Гардеробные системы, Воронеж</small></span></a><a class="tel" href="tel:+74733003991">+7 (473) 300-39-91</a></header>
+<section class="intro"><h1>Соберите свою гардеробную</h1><p>Укажите ширину стены, выберите секции и наполнение. Сохраните эскиз и список для замерщика.</p></section>
+<main class="calc">
+<div class="panel" id="inputs">
+<div class="pic"><svg id="rack" viewBox="0 0 640 410" role="img" aria-label="Схема гардеробной"></svg><span class="tag" id="size"></span></div>
+<fieldset><legend>Ширина стены</legend><div class="qty"><input id="range" type="range" min="1200" max="4200" step="50" value="2400" aria-label="Ширина стены, ползунок"><label class="num"><input id="width" type="number" min="1200" max="4200" step="1" value="2400" required aria-label="Ширина стены, миллиметры"><span>мм</span></label></div><p id="error" role="status"></p></fieldset>
+<fieldset><legend>Количество секций</legend><div class="seg sm counts"><label><input type="radio" name="count" value="2"><span>Две секции</span></label><label><input type="radio" name="count" value="3" checked><span>Три секции</span></label></div></fieldset>
+<fieldset><legend>Наполнение секций</legend><div id="options"></div></fieldset>
+</div>
+<aside class="panel sum" id="sum" aria-labelledby="sum-h">
+<p class="lbl" id="sum-h">Ваш комплект</p><p class="big" id="total" aria-live="polite"></p>
+<p class="lbl" id="summary"></p><dl class="rows" id="details"></dl>
+<p class="cond">Эскиз для обсуждения. Размеры секций и крепления уточняет замерщик.</p>
+<div class="summary-actions"><label for="note">Заметка для замерщика</label><textarea class="txt" id="note" rows="2" maxlength="240" placeholder="Например, слева розетка"></textarea><p class="print-note" id="print-note"></p><button class="go" id="download" type="button">Скачать список</button><button class="again" id="print" type="button">Распечатать эскиз</button></div>
+</aside>
+</main>
+<section class="more"><div class="panel"><h2>Гардеробные «Бонас»</h2><div class="ph"><img src="p1.webp" alt="Пример системы хранения «Бонас»" loading="lazy"><img src="p2.webp" alt="Пример гардеробной «Бонас»" loading="lazy"><img src="p3.webp" alt="Пример наполнения гардеробной «Бонас»" loading="lazy"><img src="p4.webp" alt="Пример хранения обуви «Бонас»" loading="lazy"></div><p class="src"><a href="https://t.me/s/Bonas_Voronezh">Фотографии из канала «Бонас»</a></p></div></section>
+<a class="mbar" id="mbar" href="#sum"><span><small>Ваш комплект</small><b id="total2"></b></span><span class="go2">К эскизу</span></a>
+<p class="foot">Эскиз сохраняется в этом браузере.</p>
+</body></html>
