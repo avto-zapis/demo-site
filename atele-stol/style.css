@@ -1,4 +1,4 @@
-:root { --bg:#E8E8E6; --panel:#FFFFFF; --ink:#26231F; --sub:#66615A; --line:#D8D6D2; --soft:#F3F2F0; --acc:#B5562E; --acc-soft:#F6E6DD; --acc-ink:#8E4122; --on-acc:#FFFFFF; }
+:root { --bg:#F2EDE8; --panel:#FFFFFF; --ink:#302D2C; --sub:#655D59; --line:#DED5CF; --soft:#F5EFEC; --acc:#963A46; --acc-soft:#F3E2E5; --acc-ink:#7A2735; --on-acc:#FFFFFF; }
 * { box-sizing:border-box; margin:0; padding:0 }
 html { -webkit-text-size-adjust:100% }
 body { background:var(--bg); color:var(--ink); font:500 16.5px/1.5 'Manrope', system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden }
@@ -131,7 +131,7 @@ form h2 { font-size:20px; letter-spacing:-.02em }
 .pic{aspect-ratio:16/9}
 .num input{width:5.25ch}
 .sum .big{font-size:clamp(28px,4vw,48px)}
-.needs-space{color:#8e4122}
+.needs-space{color:var(--acc-ink)}
 .rows dd{text-align:right;white-space:normal}
 button:disabled{opacity:.55;cursor:default}
 @media (max-width:900px){.sum{position:static}}
