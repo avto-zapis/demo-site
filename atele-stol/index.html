@@ -1,27 +1,40 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Стол в нише · Ателье мебели</title><style>
-*{box-sizing:border-box}body{margin:0;color:#242b31;background:#f7f5ef;font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1180px;margin:auto;padding-inline:clamp(18px,5vw,68px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid #b9b7ac}a{color:inherit;text-underline-offset:4px}main{padding-block:clamp(28px,6vw,66px) 25px}h1{font:500 clamp(2.6rem,7vw,5.25rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0}.lead{max-width:57ch;margin:12px 0 23px}.work{display:grid;grid-template-columns:1fr 1.26fr;border:1px solid #b9b7ac}.controls{background:#fff;padding:19px;display:grid;gap:11px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:grid;gap:4px;font-weight:650}input,button{font:inherit;min-height:44px;border-radius:4px}input{width:100%;border:1px solid #707b86;padding-inline:8px}h2{font-size:20px;margin:0}.plan{background:#e8e4d8;padding:18px;display:grid;gap:8px}.plan p{margin:0}.plot{min-height:240px;display:grid;place-items:center;overflow:hidden}.niche{height:100%;min-height:170px;width:100%;border:2px solid #425676;border-bottom-style:dashed;position:relative;overflow:hidden;background:#f7f5ef}.desk,.chair{position:absolute;left:50%;transform:translateX(-50%);width:var(--desk-width,0);background:#375779;color:#fff;display:grid;place-items:center;text-align:center;overflow:hidden;font-size:14px}.desk{top:0;height:var(--desk-depth,0)}.chair{top:var(--desk-depth,0);height:var(--chair-depth,0);width:min(65%,var(--desk-width,0));background:#e2bc60;color:#332709}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.legend i{display:inline-block;width:12px;height:12px;vertical-align:baseline;margin-right:5px}.deskkey{background:#375779}.chairkey{background:#e2bc60}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}.actions p{margin:0}button{background:#305379;color:white;border:0;padding:9px 16px;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #305379;outline-offset:3px}footer{padding-block:16px;border-top:1px solid #b9b7ac;font-size:14px}.print-only{display:none}@media(max-width:670px){.work{grid-template-columns:1fr}.actions{align-items:flex-start;flex-direction:column}.plot{min-height:180px}}@media print{body{background:#fff}header,footer,.controls,button{display:none!important}.work{display:block}.desk,.chair{print-color-adjust:exact}main{padding:0}h1{font-size:32px}.print-only{display:block}}
-</style></head><body><header><b>Ателье мебели</b><a href="https://atele-mebeli-leninskij-prospekt.clients.site/">Ателье на Ленинском</a></header><main><h1>Стол в нише</h1><p class="lead">Проверьте, помещаются ли стол и место для стула. Сохраните размеры для обсуждения с мастером.</p><div class="work"><section class="controls"><h2>Свободное место</h2><div class="row"><label>Ширина ниши, мм<input id="nw" value="1400" type="number" min="1" max="20000" required></label><label>Глубина ниши, мм<input id="nd" value="1500" type="number" min="1" max="20000" required></label></div><h2>Стол и стул</h2><div class="row"><label>Ширина стола, мм<input id="dw" value="1100" type="number" min="1" max="20000" required></label><label>Глубина стола, мм<input id="dd" value="600" type="number" min="1" max="20000" required></label></div><label>Место для стула, мм<input id="cd" value="750" type="number" min="0" max="20000" required></label></section><section class="plan"><h2>Вид сверху</h2><p id="dimensions"></p><div class="plot" aria-hidden="true"><div class="niche"><div class="desk"></div><div class="chair"></div></div></div><div class="legend"><span><i class="deskkey"></i>Стол</span><span><i class="chairkey"></i>Место для стула</span></div><p>Схема условная. Проверьте плинтус, окно и розетки на замере.</p><p id="print-meta" class="print-only"></p></section></div><div class="actions"><p id="result" role="status"></p><button id="print" type="button">Распечатать размеры</button></div></main><footer>Демонстрационный проект Nish Studio</footer><script>
-const fields=['nw','nd','dw','dd','cd'].map(id=>document.getElementById(id));
-const key='atele-desk-fit-v1';
-try {const saved=JSON.parse(localStorage.getItem(key)||'[]');
- if(Array.isArray(saved))fields.forEach((field,i)=>{if(Number.isInteger(saved[i])&&saved[i]>=Number(field.min)&&saved[i]<=Number(field.max))field.value=saved[i];});
-} catch {}
-const plan=document.querySelector('.niche');
-const printButton=document.querySelector('#print');
-function update(){
- const values=fields.map(field=>field.valueAsNumber);
- const valid=fields.every(field=>field.validity.valid);
- const [nw,nd,dw,dd,cd]=values;
- printButton.disabled=!valid;
- const props=valid?[dw/nw*100,dd/nd*100,cd/nd*100]:[0,0,0];
- ['desk-width','desk-depth','chair-depth'].forEach((name,i)=>plan.style.setProperty('--'+name,props[i]+'%'));
- document.querySelector('#dimensions').textContent=valid?'Ниша '+nw+' × '+nd+' мм':'Укажите размеры.';
- document.querySelector('#print-meta').textContent=valid?'Стол '+dw+' × '+dd+' мм. Место для стула '+cd+' мм.':'';
- const width=nw-dw,depth=nd-dd-cd;
- function describe(n,axis){return n<0?'Не хватает '+(-n)+' мм '+axis:'Остаётся '+n+' мм '+axis;}
- document.querySelector('#result').textContent=valid?describe(width,'по ширине')+'. '+describe(depth,'по глубине')+'.':'Введите целые размеры в миллиметрах.';
- if(valid){try{localStorage.setItem(key,JSON.stringify(values));}catch{}}
-}
-fields.forEach(field=>field.addEventListener('input',update));
-printButton.addEventListener('click',()=>window.print());update();
-</script></body></html>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#e8e8e6">
+<title>Стол в нише · Ателье мебели</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<div class="demo-bar">Пример конструктора для «Ателье мебели», сделан в Nish Studio.</div>
+<header class="top"><a class="logo" href="#top"><i aria-hidden="true">А</i><span><b>Ателье мебели</b><small>Мебель на заказ, Воронеж</small></span></a><a class="tel" href="tel:+79202295766">+7 (920) 229-57-66</a></header>
+<section class="intro" id="top"><h1>Поместится ли стол в нише?</h1><p>Введите размеры и проверьте, сколько места останется для стула и прохода. Схему можно распечатать для мастера.</p></section>
+<main class="calc">
+<section class="panel" aria-label="Размеры и схема">
+<div class="pic"><svg id="plan" viewBox="0 0 640 360" role="img" aria-label="Вид рабочей зоны сверху">
+<defs><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b47e53"/><stop offset="1" stop-color="#845637"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#d4c8b7" stroke-width="1"/></pattern></defs>
+<rect width="640" height="360" fill="#eee7db"/><rect width="640" height="360" fill="url(#grid)"/>
+<g id="drawing">
+<path id="wall" fill="#fcf7ed" stroke="#746450" stroke-width="3" stroke-linejoin="round"/>
+<rect id="zone" fill="#bad0b5" fill-opacity=".72" stroke="#526348" stroke-width="2" stroke-dasharray="6 5" rx="8"/>
+<rect id="desk" fill="url(#wood)" stroke="#65452e" stroke-width="2" rx="7"/>
+<text id="desk-label" fill="#fffdf8" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="800">Стол</text>
+<text id="zone-label" fill="#283a25" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="800">Место для стула</text>
+</g></svg><span class="tag">Вид сверху</span></div>
+<fieldset><legend>Размеры ниши</legend><div class="qty"><label class="ql" for="nw">Ширина ниши</label><input id="nw-range" type="range" min="1" max="4000" step="1" value="1400" aria-label="Ширина ниши, ползунок"><div class="num"><input id="nw" type="number" min="1" max="20000" step="1" required value="1400"><span>мм</span></div></div>
+<div class="qty"><label class="ql" for="nd">Глубина ниши</label><input id="nd-range" type="range" min="1" max="4000" step="1" value="1500" aria-label="Глубина ниши, ползунок"><div class="num"><input id="nd" type="number" min="1" max="20000" step="1" required value="1500"><span>мм</span></div></div></fieldset>
+<fieldset><legend>Размеры стола</legend><div class="qty"><label class="ql" for="dw">Ширина стола</label><input id="dw-range" type="range" min="1" max="4000" step="1" value="1100" aria-label="Ширина стола, ползунок"><div class="num"><input id="dw" type="number" min="1" max="20000" step="1" required value="1100"><span>мм</span></div></div>
+<div class="qty"><label class="ql" for="dd">Глубина стола</label><input id="dd-range" type="range" min="1" max="4000" step="1" value="600" aria-label="Глубина стола, ползунок"><div class="num"><input id="dd" type="number" min="1" max="20000" step="1" required value="600"><span>мм</span></div></div></fieldset>
+<fieldset><legend>Посадка за столом</legend><div class="qty"><label class="ql" for="cd">Место для стула</label><input id="cd-range" type="range" min="0" max="4000" step="1" value="750" aria-label="Место для стула, ползунок"><div class="num"><input id="cd" type="number" min="0" max="20000" step="1" required value="750"><span>мм</span></div></div></fieldset>
+</section>
+<aside class="panel sum" id="sum" aria-labelledby="sum-title">
+<p class="lbl" id="sum-title">Проверка размеров</p><p class="big" id="result" role="status"></p>
+<dl class="rows"><div><dt>По ширине</dt><dd id="by-width"></dd></div><div><dt>По глубине</dt><dd id="by-depth"></dd></div><div><dt>Ниша</dt><dd id="niche-size"></dd></div><div><dt>Стол</dt><dd id="desk-size"></dd></div><div><dt>Место для стула</dt><dd id="chair-size"></dd></div></dl>
+<p class="cond">Стол на схеме стоит по центру ниши. Плинтус, окно и розетки проверьте на замере.</p>
+<button class="go" type="button" id="print">Распечатать схему</button>
+</aside>
+</main>
+<p class="foot">Воронеж, Ленинский проспект, 99 · <a href="https://atele-mebeli-leninskij-prospekt.clients.site/">Карточка ателье</a></p>
+<a class="mbar" id="mbar" href="#sum"><span><small>Проверка размеров</small><b id="mobile-result"></b></span><span class="go2">К результату</span></a>
+</body></html>
